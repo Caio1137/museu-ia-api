@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: museu-ia-postgres
+    environment:
+      POSTGRES_DB: museu_ia
+      POSTGRES_USER: museu
+      POSTGRES_PASSWORD: museu
+    ports:
+      - "5432:5432"
+    volumes:
+      - museu-ia-dados:/var/lib/postgresql/data
+
+volumes:
+  museu-ia-dados:
