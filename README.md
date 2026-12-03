@@ -2,7 +2,7 @@
 
 API REST em Spring Boot que registra, em banco de dados, cada interação do visitante com o jogo **IAra: memórias da inteligência**, do Museu Gamificado (eixo Inteligência Artificial) do Projeto Integrador 2026/2. Os dados ficam prontos para uso futuro em Analytics: quais eras e conteúdos são acessados, como os visitantes respondem e onde erram.
 
-O app que consome esta API está no repositório `museu-ia-app`.
+O app que consome esta API está no repositório [`museu-ia-app`](https://github.com/Caio1137/museu-ia-app).
 
 ## Tecnologias
 
