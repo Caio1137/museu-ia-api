@@ -233,3 +233,13 @@ src/main/java/br/com/museuia/api/
 ```
 
 Camadas: o Controller recebe e valida, o Service aplica as regras e o Repository acessa o banco. As entidades não têm setters e os DTOs são records.
+
+## Decisões técnicas
+
+- **PostgreSQL** como banco principal, por ser o que se usa em produção e aguentar bem as consultas de Analytics. O H2 fica para os testes e para rodar numa máquina sem PostgreSQL.
+- **Id da sessão pode vir do app**: o jogo funciona offline e guarda os eventos antes de falar com a API.
+- **Endpoint de lote**: o app manda a fila acumulada de uma vez, numa transação só.
+- **`ocorridoEm` e `recebidoEm` separados**: diferencia quando a ação aconteceu de quando chegou.
+- **Relógio (`Clock`) injetado**: os testes usam um horário fixo e o resultado é sempre o mesmo.
+- **Sessão anônima**: o público inclui adolescentes, então nenhum dado pessoal é guardado (LGPD, art. 14).
+- **Erros no mesmo formato e em português**: o app sabe sempre qual campo corrigir.
