@@ -18,13 +18,13 @@ public class AppConfig implements WebMvcConfigurer {
         this.origensPermitidas = origensPermitidas;
     }
 
-    /** Relógio injetável: em produção é o do sistema; nos testes, um relógio fixo. */
+    // relógio injetado para os testes poderem usar um horário fixo
     @Bean
     public Clock clock() {
         return Clock.systemUTC();
     }
 
-    /** Libera o app web (Expo) a chamar a API a partir de outra porta. */
+    // libera o app web (Expo), que roda em outra porta
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")

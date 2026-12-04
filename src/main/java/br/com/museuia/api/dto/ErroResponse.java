@@ -3,7 +3,6 @@ package br.com.museuia.api.dto;
 import java.time.Instant;
 import java.util.List;
 
-/** Formato único de erro devolvido pela API, sempre em português. */
 public record ErroResponse(
     Instant timestamp,
     int status,

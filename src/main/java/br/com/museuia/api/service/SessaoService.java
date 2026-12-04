@@ -27,10 +27,7 @@ public class SessaoService {
         this.clock = clock;
     }
 
-    /**
-     * Abre uma sessão. Se o app já mandou um id que existe, devolve a sessão existente
-     * (a operação é idempotente: reenviar o mesmo pedido não duplica dados).
-     */
+    // se o id já existe devolve a sessão existente, então reenviar não duplica
     @Transactional
     public ResultadoAbertura abrir(CriarSessaoRequest pedido) {
         Optional<Sessao> existente = Optional.ofNullable(pedido.id()).flatMap(sessaoRepository::findById);
@@ -61,7 +58,6 @@ public class SessaoService {
         return new RecursoNaoEncontradoException("Sessão " + id + " não encontrada");
     }
 
-    /** @param criada true quando a sessão foi criada agora (HTTP 201), false quando já existia (HTTP 200) */
     public record ResultadoAbertura(SessaoResponse sessao, boolean criada) {
     }
 }

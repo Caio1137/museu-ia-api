@@ -20,10 +20,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-/**
- * Converte exceções em respostas HTTP com corpo padronizado ({@link ErroResponse}).
- * Assim o app sempre sabe o que deu errado e qual campo corrigir.
- */
+// todas as exceções viram o mesmo formato de erro (ErroResponse)
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -35,7 +32,6 @@ public class GlobalExceptionHandler {
         this.clock = clock;
     }
 
-    /** Corpo JSON com campos inválidos (@Valid no @RequestBody). */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroResponse> corpoInvalido(MethodArgumentNotValidException ex, HttpServletRequest req) {
         List<CampoInvalido> campos = ex.getBindingResult().getAllErrors().stream()
@@ -46,7 +42,6 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, "Dados inválidos na requisição", req, campos);
     }
 
-    /** Parâmetros de URL inválidos (por exemplo periodo=9 ou limite=0). */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ErroResponse> parametroInvalido(HandlerMethodValidationException ex, HttpServletRequest req) {
         List<CampoInvalido> campos = ex.getParameterValidationResults().stream()
@@ -56,7 +51,6 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.BAD_REQUEST, "Parâmetros inválidos na requisição", req, campos);
     }
 
-    /** JSON malformado ou valor que não existe (por exemplo tipoEvento desconhecido). */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErroResponse> jsonIlegivel(HttpMessageNotReadableException ex, HttpServletRequest req) {
         return responder(HttpStatus.BAD_REQUEST,
@@ -64,7 +58,6 @@ public class GlobalExceptionHandler {
             req, List.of());
     }
 
-    /** Parâmetro com tipo errado (por exemplo um UUID malformado). */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErroResponse> tipoInvalido(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
         return responder(HttpStatus.BAD_REQUEST, "Parâmetro com formato inválido", req,
@@ -76,10 +69,7 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), req, List.of());
     }
 
-    /**
-     * Demais erros. Exceções do próprio Spring MVC (rota inexistente, método não permitido...)
-     * já trazem o status correto; o resto vira 500 sem expor detalhes internos.
-     */
+    // erros do próprio Spring mantêm o status; o resto vira 500 sem mostrar detalhes
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErroResponse> erroGeral(Exception ex, HttpServletRequest req) {
         if (ex instanceof ErrorResponse erroSpring) {

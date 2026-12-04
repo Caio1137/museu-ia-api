@@ -14,7 +14,6 @@ import java.util.stream.IntStream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Consultas agregadas para o painel do professor e para a demonstração. */
 @Service
 public class AnalyticsService {
 
@@ -58,7 +57,6 @@ public class AnalyticsService {
         return contagens.stream().collect(Collectors.toMap(ContagemPorPeriodo::getPeriodo, ContagemPorPeriodo::getTotal));
     }
 
-    /** Percentual com uma casa decimal; 0 quando ainda não há respostas. */
     static double taxa(long acertos, long respostas) {
         return respostas == 0 ? 0.0 : Math.round(acertos * 1000.0 / respostas) / 10.0;
     }

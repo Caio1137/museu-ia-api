@@ -14,13 +14,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/**
- * Uma interação do visitante com o jogo. É a linha que o Analytics consulta depois:
- * quem (sessão), o quê (tipo de evento, conteúdo, desafio, resposta), onde (tela, período, eixo)
- * e quando (no aparelho e no servidor).
- *
- * <p>A entidade é imutável depois de criada: não há setters, só o construtor e getters.
- */
 @Entity
 @Table(name = "interacao", indexes = {
     @Index(name = "idx_interacao_sessao", columnList = "sessao_id"),
@@ -40,11 +33,9 @@ public class Interacao {
     @Column(name = "tipo_evento", nullable = false, length = 30)
     private TipoEvento tipoEvento;
 
-    /** Tela ou fase onde a interação aconteceu, por exemplo ERA_2_QUIZ. */
     @Column(nullable = false, length = 80)
     private String tela;
 
-    /** Período histórico de 1 a 5; nulo em telas que não pertencem a uma era. */
     private Integer periodo;
 
     @Enumerated(EnumType.STRING)
@@ -67,15 +58,12 @@ public class Interacao {
     @Column(name = "duracao_ms")
     private Long duracaoMs;
 
-    /** Data e hora no aparelho do visitante. */
     @Column(name = "ocorrido_em", nullable = false)
     private Instant ocorridoEm;
 
-    /** Data e hora em que a API recebeu o evento. */
     @Column(name = "recebido_em", nullable = false)
     private Instant recebidoEm;
 
-    /** Construtor exigido pela JPA. */
     protected Interacao() {
     }
 

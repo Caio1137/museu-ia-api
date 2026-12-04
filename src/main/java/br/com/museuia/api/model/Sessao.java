@@ -11,14 +11,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.data.domain.Persistable;
 
-/**
- * Sessão anônima de um visitante. Não guarda nome, e-mail nem qualquer dado pessoal (LGPD):
- * apenas um identificador aleatório, o momento de início e a plataforma usada.
- *
- * <p>O identificador pode ser gerado pelo próprio app (para funcionar offline), por isso não é
- * gerado pelo banco. A interface {@link Persistable} avisa ao Spring Data que a entidade é nova
- * e evita um SELECT desnecessário antes do INSERT.
- */
+// sessão anônima (LGPD). O id pode vir do app para funcionar offline; Persistable evita um SELECT antes do INSERT
 @Entity
 @Table(name = "sessao")
 public class Sessao implements Persistable<UUID> {
@@ -38,7 +31,6 @@ public class Sessao implements Persistable<UUID> {
     @Transient
     private boolean nova = true;
 
-    /** Construtor exigido pela JPA. */
     protected Sessao() {
     }
 

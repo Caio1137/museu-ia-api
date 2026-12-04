@@ -13,10 +13,6 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
 
-/**
- * Evento enviado pelo app. As anotações de Bean Validation garantem que só dados
- * consistentes cheguem ao banco; se algo estiver errado, a API responde 400 com a lista de campos.
- */
 public record InteracaoRequest(
     @NotNull(message = "é obrigatório") UUID sessaoId,
     @NotNull(message = "é obrigatório") TipoEvento tipoEvento,
@@ -32,14 +28,13 @@ public record InteracaoRequest(
     @NotNull(message = "é obrigatório") Instant ocorridoEm
 ) {
 
-    /** Regra de negócio: entrar numa era sempre informa qual era. */
+    // regras que dependem do tipo de evento
     @JsonIgnore
     @AssertTrue(message = "ERA_ACESSADA precisa informar o período")
     public boolean isPeriodoInformadoQuandoNecessario() {
         return tipoEvento != TipoEvento.ERA_ACESSADA || periodo != null;
     }
 
-    /** Regra de negócio: toda resposta diz se estava certa, para calcular a taxa de acerto. */
     @JsonIgnore
     @AssertTrue(message = "RESPOSTA_ENVIADA precisa informar se a resposta está correta")
     public boolean isResultadoInformadoQuandoNecessario() {

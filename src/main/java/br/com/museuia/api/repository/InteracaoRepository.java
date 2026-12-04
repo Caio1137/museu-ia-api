@@ -9,10 +9,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-/**
- * Acesso às interações. As consultas agregadas devolvem projeções (interfaces abaixo),
- * para que o banco faça a contagem em vez de carregar todas as linhas na memória.
- */
+// as contagens são feitas no banco (projeções), sem carregar todas as linhas
 public interface InteracaoRepository extends JpaRepository<Interacao, Long>, JpaSpecificationExecutor<Interacao> {
 
     List<Interacao> findBySessaoIdOrderByOcorridoEmAsc(UUID sessaoId);

@@ -29,15 +29,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/**
- * Testes de UNIDADE do InteracaoService.
- *
- * <p>Os repositórios são substituídos por dublês (mocks do Mockito) e o relógio é fixo.
- * Assim testamos só a regra de negócio do serviço, sem banco de dados, sem Spring e sem rede,
- * e o teste roda em milissegundos com resultado sempre igual.
- *
- * <p>Cada teste segue o padrão Preparar (Arrange), Agir (Act) e Verificar (Assert).
- */
+// teste de unidade: repositórios mockados e relógio fixo, sem banco e sem Spring
 @ExtendWith(MockitoExtension.class)
 class InteracaoServiceTest {
 
@@ -98,7 +90,6 @@ class InteracaoServiceTest {
         assertThat(resposta.pontuacao()).isEqualTo(100);
     }
 
-    /** Uma resposta certa no quiz da era 2, sem eixo informado. */
     private static InteracaoRequest respostaDoQuiz(UUID sessaoId) {
         return new InteracaoRequest(
             sessaoId, TipoEvento.RESPOSTA_ENVIADA, "ERA_2_QUIZ", 2, null,

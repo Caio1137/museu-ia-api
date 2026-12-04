@@ -1,89 +1,103 @@
-# Museu IA: API de interações
+# museu-ia-api
 
-API REST em Spring Boot que registra, em banco de dados, cada interação do visitante com o jogo **IAra: memórias da inteligência**, do Museu Gamificado (eixo Inteligência Artificial) do Projeto Integrador 2026/2. Os dados ficam prontos para uso futuro em Analytics: quais eras e conteúdos são acessados, como os visitantes respondem e onde erram.
+API REST em Spring Boot que grava no banco cada interação do jogador com o jogo **IAra: Memórias da Inteligência** (Museu Gamificado, eixo Inteligência Artificial, Projeto Integrador 2026/2). Os dados ficam prontos para Analytics: que eras e conteúdos são acessados, como os jogadores respondem e onde erram.
 
-O app que consome esta API está no repositório [`museu-ia-app`](https://github.com/Caio1137/museu-ia-app).
+O app que usa esta API é o [museu-ia-app](https://github.com/Caio1137/museu-ia-app).
+
+Grupo: Caio Caetano Marques, Ruben Borges de Souza e Pedro Lucas.
 
 ## Tecnologias
 
-| Item | Versão |
-|---|---|
-| Java | 17 ou superior |
-| Spring Boot | 4.1.3 (Web MVC, Data JPA, Validation) |
-| Banco padrão | H2 em arquivo (não precisa instalar nada) |
-| Banco alternativo | PostgreSQL 16 (perfil `postgres`) |
-| Documentação | springdoc-openapi (Swagger UI) |
-| Testes | JUnit 5, Mockito, AssertJ, MockMvc |
+- Java 17 ou mais novo
+- Spring Boot 4.1 (Web MVC, Data JPA, Validation)
+- PostgreSQL 16 ou mais novo (H2 nos testes e no perfil `h2`)
+- springdoc-openapi (Swagger UI)
+- JUnit 5, Mockito, AssertJ e MockMvc
 
-O Maven não precisa estar instalado: o projeto usa o Maven Wrapper (`mvnw`), que baixa a versão certa na primeira execução.
+Não precisa instalar o Maven, o projeto usa o Maven Wrapper (`mvnw`).
 
 ## Como executar
 
-```bash
-# Linux, macOS ou Git Bash
-./mvnw spring-boot:run
+### 1. Criar o banco (só na primeira vez)
 
-# Windows (PowerShell ou CMD), dentro da pasta museu-ia-api
-.\mvnw.cmd spring-boot:run
+A API usa o banco `museu_ia` com usuário `museu` e senha `museu`. As tabelas são criadas sozinhas quando a API sobe.
+
+Com o PostgreSQL instalado, rode o comando abaixo. Ele pede a senha do usuário `postgres`, a que foi definida na instalação.
+
+```powershell
+# Windows (troque o 18 pela versão instalada)
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -c "CREATE ROLE museu LOGIN PASSWORD 'museu';" -c "CREATE DATABASE museu_ia OWNER museu;"
 ```
 
-No PowerShell do Windows, o `.\` antes de `mvnw.cmd` é obrigatório e `&&` não funciona para encadear comandos: rode o `cd` e o comando em linhas separadas. A API fica ocupando o terminal enquanto roda, então abra **outro terminal** para o app.
-
-A API está pronta quando aparecer `Started MuseuIaApiApplication` e sobe em `http://localhost:8080`. Depois disso:
-
-| O quê | Endereço |
-|---|---|
-| Swagger UI (testar endpoints pelo navegador) | http://localhost:8080/swagger-ui.html |
-| Especificação OpenAPI | http://localhost:8080/v3/api-docs |
-| Console do banco H2 | http://localhost:8080/h2-console |
-
-No console do H2, use **JDBC URL** `jdbc:h2:file:./data/museu-ia;AUTO_SERVER=TRUE`, usuário `sa` e senha em branco. Os dados ficam na pasta `data/` (ignorada pelo Git).
-
-### Com PostgreSQL
-
 ```bash
-docker compose up -d                                   # sobe um PostgreSQL 16 local
-./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
-# no Windows: .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=postgres"
+# Linux ou macOS
+psql -h localhost -U postgres -c "CREATE ROLE museu LOGIN PASSWORD 'museu';" -c "CREATE DATABASE museu_ia OWNER museu;"
 ```
 
-Sem Docker, crie um banco `museu_ia` num PostgreSQL instalado e ajuste as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` (padrões em `application-postgres.properties`).
+Também dá para criar pelo pgAdmin, ou subir um PostgreSQL já pronto com Docker: `docker compose up -d`.
+
+Para usar outro servidor, usuário ou senha, defina as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD`.
+
+### 2. Subir a API
+
+```bash
+./mvnw spring-boot:run        # Linux, macOS ou Git Bash
+.\mvnw.cmd spring-boot:run    # Windows
+```
+
+A API está pronta quando aparece `Started MuseuIaApiApplication`. Ela roda em http://localhost:8080 e o Swagger fica em http://localhost:8080/swagger-ui.html.
+
+No PowerShell o `.\` é obrigatório e o `&&` não funciona: rode o `cd` e o comando em linhas separadas. Deixe esse terminal aberto e use outro para o app.
+
+### Ver os dados
+
+No pgAdmin: Servers → PostgreSQL → Databases → `museu_ia` → Query Tool.
+
+```sql
+SELECT * FROM interacao ORDER BY id DESC;
+```
+
+Pelo terminal: `psql -h localhost -U museu -d museu_ia` (senha `museu`).
+
+### Sem PostgreSQL
+
+Dá para rodar com o H2, que não precisa instalar nada (os dados ficam na pasta `data/`):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=h2"   # Windows
+```
+
+O console do H2 fica em http://localhost:8080/h2-console (JDBC URL `jdbc:h2:file:./data/museu-ia;AUTO_SERVER=TRUE`, usuário `sa`, sem senha).
 
 ### Testes
 
 ```bash
-./mvnw test          # Linux, macOS ou Git Bash
-.\mvnw.cmd test      # Windows
+./mvnw test        # ou .\mvnw.cmd test no Windows
 ```
 
-São 10 testes:
+São 10 testes e não precisam do PostgreSQL (usam H2 em memória):
 
-| Classe | Tipo | O que verifica |
-|---|---|---|
-| `InteracaoServiceTest` | Unidade (Mockito) | Recusa evento de sessão inexistente sem gravar nada; grava com horário do servidor e eixo padrão |
-| `ProgressoCalculadoraTest` | Unidade | Cálculo do progresso por era a partir dos eventos |
-| `ApiIntegracaoTest` | Integração (MockMvc + H2 em memória) | Fluxo completo e respostas 201, 200, 400 e 404 |
-
-Os dois testes de `InteracaoServiceTest` são os indicados para o PDF da disciplina de Teste de Software: são testes de unidade de verdade, com o repositório e o relógio substituídos por dublês.
+- `ProgressoCalculadoraTest` (unidade): cálculo do progresso por era
+- `InteracaoServiceTest` (unidade, com Mockito): sessão inexistente não grava nada; evento gravado com horário do servidor e eixo padrão
+- `ApiIntegracaoTest` (integração, MockMvc): fluxo completo e respostas 201, 200, 400 e 404
 
 ## Endpoints
 
-Todos recebem e devolvem JSON. Datas seguem ISO-8601 em UTC, por exemplo `2026-12-03T14:22:05.123Z`.
+Todos recebem e devolvem JSON. As datas são ISO-8601 em UTC, por exemplo `2026-12-03T14:22:05.123Z`.
 
-| Método | Rota | Para que serve | Respostas |
+| Método | Rota | O que faz | Respostas |
 |---|---|---|---|
-| POST | `/api/sessoes` | Abre uma sessão anônima. Aceita um `id` gerado pelo app; reenviar o mesmo id não duplica | 201 criada, 200 já existia, 400 |
+| POST | `/api/sessoes` | Abre uma sessão anônima. Aceita um `id` gerado pelo app; mandar o mesmo id de novo não duplica | 201, 200 se já existia, 400 |
 | GET | `/api/sessoes/{id}` | Dados da sessão | 200, 404 |
-| GET | `/api/sessoes/{id}/progresso` | Progresso por era calculado a partir dos eventos | 200, 404 |
+| GET | `/api/sessoes/{id}/progresso` | Progresso por era, calculado pelos eventos | 200, 404 |
 | POST | `/api/interacoes` | Registra um evento | 201, 400, 404 se a sessão não existe |
 | POST | `/api/interacoes/lote` | Registra até 100 eventos numa transação (fila offline do app) | 201, 400, 404 |
-| GET | `/api/interacoes` | Lista os eventos mais recentes. Filtros opcionais: `sessaoId`, `tipo`, `periodo` (1 a 5), `limite` (1 a 500, padrão 100) | 200, 400 |
+| GET | `/api/interacoes` | Eventos mais recentes. Filtros opcionais: `sessaoId`, `tipo`, `periodo` (1 a 5), `limite` (1 a 500, padrão 100) | 200, 400 |
 | GET | `/api/interacoes/{id}` | Um evento | 200, 404 |
-| GET | `/api/analytics/resumo` | Eventos por tipo, acessos e acertos por era, taxa de acerto por desafio | 200 |
+| GET | `/api/analytics/resumo` | Eventos por tipo, acessos e acertos por era e taxa de acerto por desafio | 200 |
 
-### Exemplos
-
-Abrir sessão:
+Abrir uma sessão:
 
 ```bash
 curl -X POST http://localhost:8080/api/sessoes \
@@ -101,7 +115,6 @@ curl -X POST http://localhost:8080/api/interacoes \
     "tipoEvento": "RESPOSTA_ENVIADA",
     "tela": "ERA_2_QUIZ",
     "periodo": 2,
-    "eixo": "IA",
     "conteudoId": "era2-p1",
     "desafioId": "era2-quiz",
     "resposta": "3",
@@ -112,9 +125,7 @@ curl -X POST http://localhost:8080/api/interacoes \
   }'
 ```
 
-### Formato de erro
-
-Todo erro volta no mesmo formato, em português:
+Os erros sempre voltam no mesmo formato:
 
 ```json
 {
@@ -127,15 +138,15 @@ Todo erro volta no mesmo formato, em português:
 }
 ```
 
-Validações aplicadas: campos obrigatórios (`sessaoId`, `tipoEvento`, `tela`, `ocorridoEm`), `periodo` entre 1 e 5, tamanhos máximos de texto, pontuação e duração não negativas, `ERA_ACESSADA` exige período e `RESPOSTA_ENVIADA` exige `correta`.
+Validações: `sessaoId`, `tipoEvento`, `tela` e `ocorridoEm` são obrigatórios; `periodo` vai de 1 a 5; textos têm tamanho máximo; pontuação e duração não podem ser negativas; `ERA_ACESSADA` precisa do período e `RESPOSTA_ENVIADA` precisa do campo `correta`.
 
 ## Modelo de dados
 
-Duas tabelas, criadas automaticamente pelo Hibernate.
+Duas tabelas, criadas pelo Hibernate.
 
 ### `sessao`
 
-Uma visita anônima. Não há nome, e-mail nem dado pessoal (LGPD).
+Uma visita anônima, sem nome, e-mail ou qualquer dado pessoal (LGPD).
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
@@ -146,46 +157,48 @@ Uma visita anônima. Não há nome, e-mail nem dado pessoal (LGPD).
 
 ### `interacao`
 
-Uma ação do visitante. Índices em `sessao_id` e em `(tipo_evento, periodo)`.
+Uma ação do jogador. Tem índices em `sessao_id` e em `(tipo_evento, periodo)`.
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
 | `id` | bigint, PK | Sequencial |
-| `sessao_id` | UUID, FK | Sessão do visitante |
-| `tipo_evento` | varchar(30) | Ver tabela abaixo |
-| `tela` | varchar(80) | Tela ou fase, como `ERA_2_QUIZ` ou `FINAL_ORDENACAO` |
+| `sessao_id` | UUID, FK | Sessão do jogador |
+| `tipo_evento` | varchar(30) | Ver a tabela abaixo |
+| `tela` | varchar(80) | Tela ou fase, como `ERA_2_QUIZ` |
 | `periodo` | int, nulo | Era de 1 a 5; nulo fora das eras |
-| `eixo` | varchar(20) | `IA`, `HARDWARE`, `SOFTWARE` ou `SEGURANCA`; padrão `IA` |
+| `eixo` | varchar(20) | `IA`, `HARDWARE`, `SOFTWARE` ou `SEGURANCA` (padrão `IA`) |
 | `conteudo_id` | varchar(100), nulo | Ficha aberta ou pergunta respondida |
 | `desafio_id` | varchar(100), nulo | Desafio em andamento |
 | `resposta` | varchar(2000), nulo | Alternativa escolhida ou ordem montada |
 | `correta` | boolean, nulo | Se a resposta estava certa |
-| `pontuacao` | int, nulo | Pontos obtidos |
+| `pontuacao` | int, nulo | Pontos ganhos |
 | `duracao_ms` | bigint, nulo | Tempo até responder |
 | `ocorrido_em` | timestamp | Data e hora no aparelho |
 | `recebido_em` | timestamp | Data e hora em que a API recebeu |
+
+`ocorrido_em` e `recebido_em` são separados porque o app pode mandar eventos atrasados (quando estava sem internet).
 
 ### Tipos de evento
 
 | Tipo | Quando o app envia |
 |---|---|
-| `SESSAO_INICIADA` | Primeira abertura do jogo ou ao recomeçar |
-| `TELA_VISITADA` | Tutorial, fontes ou painel |
+| `SESSAO_INICIADA` | Primeira abertura do jogo ou novo jogo |
+| `TELA_VISITADA` | Telas de apoio (história, arquivo, créditos, painel) |
 | `ERA_ACESSADA` | Entrada na sala de uma era |
 | `FICHA_ABERTA` | Abertura de uma ficha de conteúdo |
-| `DESAFIO_INICIADO` | Início de um checkpoint ou do desafio final |
-| `RESPOSTA_ENVIADA` | Cada resposta confirmada |
+| `DESAFIO_INICIADO` | Início de um duelo ou do desafio final |
+| `RESPOSTA_ENVIADA` | Cada resposta |
 | `DICA_USADA` | Pedido de dica |
-| `DESAFIO_CONCLUIDO` | Fim de um checkpoint ou do desafio final |
+| `DESAFIO_CONCLUIDO` | Fim de um duelo ou do desafio final |
 | `JOGO_CONCLUIDO` | Fim do jogo |
 
-### Consultas úteis para Analytics
+### Consultas para Analytics
 
 ```sql
--- Volume de eventos por tipo
+-- eventos por tipo
 SELECT tipo_evento, COUNT(*) FROM interacao GROUP BY tipo_evento ORDER BY 2 DESC;
 
--- Perguntas que mais derrubam os visitantes
+-- perguntas com menos acertos
 SELECT conteudo_id,
        COUNT(*) AS respostas,
        SUM(CASE WHEN correta THEN 1 ELSE 0 END) AS acertos,
@@ -195,39 +208,28 @@ WHERE tipo_evento = 'RESPOSTA_ENVIADA'
 GROUP BY conteudo_id
 ORDER BY SUM(CASE WHEN correta THEN 1 ELSE 0 END) * 1.0 / COUNT(*);
 
--- Funil: quantas sessões chegaram a cada era
+-- quantas sessões chegaram a cada era
 SELECT periodo, COUNT(DISTINCT sessao_id) AS sessoes
 FROM interacao
 WHERE tipo_evento = 'ERA_ACESSADA'
 GROUP BY periodo
 ORDER BY periodo;
 
--- Fichas mais lidas
+-- fichas mais abertas
 SELECT conteudo_id, COUNT(*) FROM interacao WHERE tipo_evento = 'FICHA_ABERTA' GROUP BY conteudo_id ORDER BY 2 DESC;
 ```
 
-## Estrutura do código
+## Estrutura
 
 ```
 src/main/java/br/com/museuia/api/
-  config/       AppConfig: relógio injetável, CORS para o app web, dados do Swagger
+  config/       relógio, CORS e Swagger
   controller/   SessaoController, InteracaoController, AnalyticsController
-  dto/          Records de entrada e saída, com Bean Validation
+  dto/          records de entrada e saída, com Bean Validation
   exception/    RecursoNaoEncontradoException e GlobalExceptionHandler
-  model/        Entidades Sessao e Interacao, enums TipoEvento e Eixo
-  repository/   Spring Data JPA, com consultas agregadas por projeção
-  service/      Regras de negócio e ProgressoCalculadora (função pura)
+  model/        entidades Sessao e Interacao, enums TipoEvento e Eixo
+  repository/   Spring Data JPA
+  service/      regras de negócio e ProgressoCalculadora
 ```
 
-Camadas: Controller recebe e valida, Service aplica as regras, Repository acessa o banco. As entidades não têm setters; DTOs são `record`s imutáveis.
-
-## Decisões técnicas
-
-| Decisão | Motivo |
-|---|---|
-| H2 em arquivo como padrão | Roda em qualquer máquina do grupo e da banca sem instalar banco; PostgreSQL fica a um perfil de distância |
-| Id da sessão pode vir do app | O app funciona offline e guarda eventos antes de falar com a API |
-| Endpoint de lote | O app envia a fila acumulada numa só transação |
-| `ocorridoEm` e `recebidoEm` separados | Distingue quando a ação aconteceu de quando chegou, útil com envio atrasado |
-| Relógio (`Clock`) injetado | Testes com horário fixo e resultado previsível |
-| Sessão anônima | LGPD: o público inclui adolescentes (art. 14) |
+Camadas: o Controller recebe e valida, o Service aplica as regras e o Repository acessa o banco. As entidades não têm setters e os DTOs são records.

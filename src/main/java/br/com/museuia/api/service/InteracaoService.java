@@ -24,11 +24,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Regras de registro e consulta das interações do visitante. */
 @Service
 public class InteracaoService {
 
-    /** Eixo deste jogo; usado quando o app não informa o eixo. */
     static final Eixo EIXO_PADRAO = Eixo.IA;
 
     private final InteracaoRepository interacaoRepository;
@@ -41,7 +39,6 @@ public class InteracaoService {
         this.clock = clock;
     }
 
-    /** Grava um evento. A sessão precisa existir; senão, 404. */
     @Transactional
     public InteracaoResponse registrar(InteracaoRequest pedido) {
         Sessao sessao = buscarSessao(pedido.sessaoId());
@@ -49,7 +46,7 @@ public class InteracaoService {
         return InteracaoResponse.de(salva);
     }
 
-    /** Grava vários eventos numa transação só: ou todos entram, ou nenhum. */
+    // uma transação só: ou grava todos ou nenhum
     @Transactional
     public List<InteracaoResponse> registrarLote(List<InteracaoRequest> pedidos) {
         Map<UUID, Sessao> sessoes = pedidos.stream()
@@ -70,7 +67,6 @@ public class InteracaoService {
             .orElseThrow(() -> new RecursoNaoEncontradoException("Interação " + id + " não encontrada"));
     }
 
-    /** Lista as interações mais recentes, com filtros opcionais. */
     @Transactional(readOnly = true)
     public List<InteracaoResponse> listar(UUID sessaoId, TipoEvento tipo, Integer periodo, int limite) {
         Specification<Interacao> filtro = (root, query, cb) -> {

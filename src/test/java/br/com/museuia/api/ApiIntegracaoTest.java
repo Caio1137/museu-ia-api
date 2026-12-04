@@ -17,10 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-/**
- * Teste de INTEGRAÇÃO: sobe a aplicação inteira com um H2 em memória e chama os endpoints
- * como o app faria, conferindo status HTTP, validação e gravação no banco.
- */
+// teste de integração: sobe a API com H2 em memória e chama os endpoints
 @SpringBootTest
 @ActiveProfiles("test")
 class ApiIntegracaoTest {
